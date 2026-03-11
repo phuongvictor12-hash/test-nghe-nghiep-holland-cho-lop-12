@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Bài test hướng nghiệp Holland</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;500;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+font-family:'Be Vietnam Pro',sans-serif;
+background:linear-gradient(135deg,#5f7cff,#7fd6ff);
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+margin:0;
+padding:15px;
+}
+
+/* card animation */
+
+.card{
+background:white;
+width:700px;
+max-width:100%;
+padding:35px;
+border-radius:25px;
+box-shadow:0 20px 50px rgba(0,0,0,0.25);
+text-align:center;
+animation:cardPop 0.6s ease;
+}
+
+@keyframes cardPop{
+0%{transform:scale(0.9);opacity:0}
+100%{transform:scale(1);opacity:1}
+}
+
+/* slide question */
+
+.slide{
+animation:slide 0.5s;
+}
+
+@keyframes slide{
+from{
+opacity:0;
+transform:translateX(60px)
+}
+to{
+opacity:1;
+transform:translateX(0)
+}
+}
+
+h1{
+color:#3a46e6;
+}
+
+.note{
+font-size:14px;
+color:#777;
+}
+
+/* progress */
+
+.progress{
+background:#eee;
+height:12px;
+border-radius:10px;
+margin:20px 0;
+overflow:hidden;
+}
+
+.bar{
+height:12px;
+background:linear-gradient(90deg,#3a46e6,#7fd6ff);
+width:0%;
+transition:0.6s;
+}
+
+/* image animation */
+
+img{
+width:100%;
+height:230px;
+object-fit:cover;
+border-radius:15px;
+margin-bottom:20px;
+transition:transform 0.6s;
+}
+
+img:hover{
+transform:scale(1.05);
+}
+
+/* question */
+
+.question{
+font-size:22px;
+margin-bottom:20px;
+}
+
+/* answers */
+
+.answer{
+position:relative;
+overflow:hidden;
+padding:18px;
+margin:10px 0;
+border-radius:14px;
+font-size:18px;
+cursor:pointer;
+transition:0.3s;
+color:white;
+}
+
+.a1{background:#4caf50;}
+.a2{background:#e74c3c;}
+
+.answer:hover{
+transform:scale(1.05);
+box-shadow:0 8px 20px rgba(0,0,0,0.2);
+}
+
+/* ripple effect */
+
+.answer::after{
+content:"";
+position:absolute;
+width:20px;
+height:20px;
+background:rgba(255,255,255,0.4);
+border-radius:50%;
+transform:scale(0);
+opacity:0;
+}
+
+.answer:active::after{
+animation:ripple 0.6s;
+}
+
+@keyframes ripple{
+0%{transform:scale(0);opacity:0.6}
+100%{transform:scale(12);opacity:0}
+}
+
+/* back button */
+
+.back{
+background:#888;
+color:white;
+padding:12px;
+border-radius:12px;
+margin-top:10px;
+cursor:pointer;
+transition:0.3s;
+}
+
+.back:hover{
+background:#666;
+}
+
+/* restart */
+
+.home{
+background:#16a085;
+color:white;
+padding:15px;
+border-radius:12px;
+cursor:pointer;
+margin-top:20px;
+transition:0.3s;
+}
+
+.home:hover{
+transform:scale(1.05);
+background:#138d75;
+}
+
+/* mobile */
+
+@media(max-width:600px){
+
+.card{padding:20px}
+
+.question{font-size:18px}
+
+.answer{font-size:16px;padding:14px}
+
+img{height:180px}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<audio autoplay loop>
+<source src="https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3">
+</audio>
+
+<div class="card slide" id="app">
+
+<h1>Chào mừng bạn đến với bài test hướng nghiệp Holland</h1>
+
+<p class="note">Định hướng nghề nghiệp học sinh lớp 12</p>
+
+<div class="answer a1" onclick="startTest()">Bắt đầu</div>
+
+</div>
+
+<script>
+
+let score={R:0,I:0,A:0,S:0,E:0,C:0}
+let history=[]
+let step=0
+
+let questions=[
+
+["https://thietbivntech.vn/wp-content/uploads/2024/12/dich-vu-bao-tri-may-cnc-9.webp","Tôi thích sửa chữa máy móc.","R"],
+["https://images.unsplash.com/photo-1500530855697-b586d89ba3ee","Tôi thích làm việc ngoài trời.","R"],
+["https://media.istockphoto.com/id/941796726/vi/anh/nam-k%E1%BB%B9-s%C6%B0-t%E1%BB%B1-tin-ki%E1%BB%83m-tra-khung-g%E1%BA%A7m-xe.jpg?s=612x612&w=0&k=20&c=NGfMcac0Eib_ZnS3K4bButp0WCM6HThFXIHDdazSOBI=","Tôi thích lắp ráp đồ vật.","R"],
+
+["https://images.unsplash.com/photo-1532094349884-543bc11b234d","Tôi thích nghiên cứu khoa học.","I"],
+["https://www.pace.edu.vn/uploads/news/2023/04/7-phuong-phap-cai-thien-ky-nang-giai-quyet-van-de.jpg","Tôi thích giải quyết vấn đề phức tạp.","I"],
+["https://images.unsplash.com/photo-1551288049-bebda4e38f71","Tôi thích phân tích dữ liệu.","I"],
+
+["https://images.unsplash.com/photo-1500534314209-a25ddb2bd429","Tôi thích sáng tạo nghệ thuật.","A"],
+["https://images.unsplash.com/photo-1515378791036-0648a3ef77b2","Tôi thích viết lách.","A"],
+["https://images.unsplash.com/photo-1511765224389-37f0e77cf0eb","Tôi thích hoạt động nghệ thuật.","A"],
+
+["https://images.unsplash.com/photo-1523240795612-9a054b0db644","Tôi thích giúp đỡ người khác.","S"],
+["https://images.unsplash.com/photo-1588072432836-e10032774350","Tôi thích dạy học.","S"],
+["https://images.unsplash.com/photo-1551836022-d5d88e9218df","Tôi thích làm việc nhóm.","S"],
+
+["https://images.unsplash.com/photo-1556740738-b6a63e27c4df","Tôi thích kinh doanh.","E"],
+["https://images.unsplash.com/photo-1552664730-d307ca884978","Tôi thích lãnh đạo.","E"],
+["https://images.unsplash.com/photo-1559136555-9303baea8ebd","Tôi thích thuyết phục người khác.","E"],
+
+["https://images.unsplash.com/photo-1554224155-6726b3ff858f","Tôi thích làm việc với số liệu.","C"],
+["https://images.unsplash.com/photo-1581092335397-9583eb92d232","Tôi thích sắp xếp hồ sơ.","C"],
+["https://images.unsplash.com/photo-1504384308090-c894fdcc538d","Tôi thích công việc có quy trình.","C"]
+
+]
+
+function startTest(){
+renderQuestion()
+}
+
+function renderQuestion(){
+
+let q=questions[step]
+
+document.getElementById("app").innerHTML=
+
+'<div class="progress"><div class="bar" id="bar"></div></div>'+
+
+'<img src="'+q[0]+'">'+
+
+'<div class="question">'+q[1]+'</div>'+
+
+'<div class="answer a1" onclick="answer(1)">Phù hợp với tôi</div>'+
+
+'<div class="answer a2" onclick="answer(0)">Không phù hợp</div>'+
+
+'<div class="back" onclick="back()">Quay lại</div>'
+
+document.getElementById("bar").style.width=((step+1)/questions.length*100)+"%"
+
+}
+
+function answer(value){
+
+let type=questions[step][2]
+
+score[type]+=value
+
+history.push(type)
+
+step++
+
+if(step<questions.length){
+renderQuestion()
+}else{
+showResult()
+}
+
+}
+
+function back(){
+
+if(step>0){
+
+step--
+
+let last=history.pop()
+
+if(score[last]>0) score[last]--
+
+renderQuestion()
+
+}
+
+}
+
+function showResult(){
+
+let total = score.R + score.I + score.A + score.S + score.E + score.C
+
+let ranking = Object.entries(score).sort((a,b)=>b[1]-a[1])
+
+let p1 = Math.round(ranking[0][1] / total * 100)
+let p2 = Math.round(ranking[1][1] / total * 100)
+let p3 = Math.round(ranking[2][1] / total * 100)
+
+let names={
+R:"Kỹ thuật",
+I:"Nghiên cứu",
+A:"Nghệ thuật",
+S:"Xã hội",
+E:"Kinh doanh",
+C:"Nghiệp vụ"
+}
+
+document.getElementById("app").innerHTML=
+
+'<h1>Kết quả Holland</h1>'+
+
+'<p>'+names[ranking[0][0]]+' - '+p1+'%</p>'+
+
+'<p>'+names[ranking[1][0]]+' - '+p2+'%</p>'+
+
+'<p>'+names[ranking[2][0]]+' - '+p3+'%</p>'+
+
+'<div class="home" onclick="location.reload()">Làm lại</div>'
+
+}
+
+</script>
+
+</body>
+</html>
